@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>九州七天六夜自由行行程表</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        japan: {
+                            red: '#BC002D',
+                            wood: '#D9C5B2',
+                            matcha: '#8A9A5B',
+                            bg: '#F9F7F1'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        
+        /* 隱藏橫向捲軸 */
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 內容切換動畫 */
+        .animate-fade-in-up { animation: fadeInUp 0.5s ease-out forwards; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 內部活動的時間軸連線 */
+        .activity-item { position: relative; }
+        .activity-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 1.25rem;
+            top: 2.5rem;
+            bottom: -0.5rem;
+            width: 2px;
+            background-color: #f3f4f6;
+            z-index: 0;
+        }
+
+        /* 導航按鈕樣式 */
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.75rem;
+            background-color: #f8fafc;
+            color: #2563eb;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 0.5rem;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            margin-top: 0.5rem;
+        }
+        .nav-btn:hover {
+            background-color: #eff6ff;
+            border-color: #bfdbfe;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.1);
+        }
+        
+        /* 小導航膠囊標籤 */
+        .nav-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.25rem 0.625rem;
+            background-color: #ffffff;
+            color: #4b5563;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border-radius: 9999px;
+            border: 1px solid #e5e7eb;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        .nav-pill:hover {
+            background-color: #eff6ff;
+            color: #2563eb;
+            border-color: #bfdbfe;
+        }
+    </style>
+</head>
+<body class="bg-japan-bg text-gray-800 antialiased selection:bg-japan-matcha selection:text-white pb-12">
+
+    <header class="relative bg-white shadow-sm overflow-hidden">
+        <div class="absolute inset-0 opacity-10" style="background-image: url('https://www.transparenttextures.com/patterns/japanese-sayagata.png');"></div>
+        <div class="max-w-4xl mx-auto px-6 py-12 md:py-16 relative z-10 text-center">
+            <span class="inline-block py-1 px-3 rounded-full bg-red-50 text-japan-red text-sm font-bold tracking-widest mb-4 border border-red-100">
+                <i class="fa-solid fa-location-dot mr-1"></i> 日本 • 九州
+            </span>
+            <h1 class="text-3xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">九州七天六夜自駕遊</h1>
+            <p class="text-base md:text-lg text-gray-500 font-medium">福岡 ➔ 熊本 ➔ 別府 ➔ 由布院</p>
+            <div class="mt-6 flex flex-wrap justify-center gap-4 text-sm text-gray-400">
+                <span class="bg-gray-50 px-3 py-1.5 rounded-lg"><i class="fa-regular fa-calendar mr-1"></i> 4/27 - 5/3</span>
+                <span class="bg-gray-50 px-3 py-1.5 rounded-lg"><i class="fa-solid fa-car mr-1"></i> 自駕行程</span>
+            </div>
+        </div>
+    </header>
+
+    <nav class="max-w-4xl mx-auto px-4 md:px-6 mt-8 mb-2">
+        <div class="flex space-x-3 overflow-x-auto pb-4 pt-1 scrollbar-hide snap-x" id="tabs-container">
+            <button onclick="switchTab('day1')" id="tab-day1" class="snap-start tab-btn flex-shrink-0 px-5 py-2.5 rounded-full font-bold text-sm transition-all duration-300 bg-japan-matcha text-white shadow-md transform hover:-translate-y-0.5">Day 1 <span class="font-normal opacity-80 ml-1">4/27</span></button>
+            <button onclick="switchTab('day2')" id="tab-day2" class="snap-start tab-btn flex-shrink-0 px-5 py-2.5 rounded-full font-bold text-sm transition-all duration-300 bg-white text-gray-500 hover:bg-gray-50 shadow-sm border border-gray-100 transform hover:-translate-y-0.5">Day 2 <span class="font-normal opacity-80 ml-1">4/28</span></button>
+            <button onclick="switchTab('day3')" id="tab-day3" class="snap-start tab-btn flex-shrink-0 px-5 py-2.5 rounded-full font-bold text-sm transition-all duration-300 bg-white text-gray-500 hover:bg-gray-50 shadow-sm border border-gray-100 transform hover:-translate-y-0.5">Day 3 <span class="font-normal opacity-80 ml-1">4/29</span></button>
+            <button onclick="switchTab('day4')" id="tab-day4" class="snap-start tab-btn flex-shrink-0 px-5 py-2.5 rounded-full font-bold text-sm transition-all duration-300 bg-white text-gray-500 hover:bg-gray-50 shadow-sm border border-gray-100 transform hover:-translate-y-0.5">Day 4 <span class="font-normal opacity-80 ml-1">4/30</span></button>
+            <button onclick="switchTab('day5')" id="tab-day5" class="snap-start tab-btn flex-shrink-0 px-5 py-2.5 rounded-full font-bold text-sm transition-all duration-300 bg-white text-gray-500 hover:bg-gray-50 shadow-sm border border-gray-100 transform hover:-translate-y-0.5">Day 5 <span class="font-normal opacity-80 ml-1">5/1</span></button>
+            <button onclick="switchTab('day6')" id="tab-day6" class="snap-start tab-btn flex-shrink-0 px-5 py-2.5 rounded-full font-bold text-sm transition-all duration-300 bg-white text-gray-500 hover:bg-gray-50 shadow-sm border border-gray-100 transform hover:-translate-y-0.5">Day 6 <span class="font-normal opacity-80 ml-1">5/2</span></button>
+            <button onclick="switchTab('day7')" id="tab-day7" class="snap-start tab-btn flex-shrink-0 px-5 py-2.5 rounded-full font-bold text-sm transition-all duration-300 bg-white text-gray-500 hover:bg-gray-50 shadow-sm border border-gray-100 transform hover:-translate-y-0.5">Day 7 <span class="font-normal opacity-80 ml-1">5/3</span></button>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 md:px-6">
+        
+        <!-- Day 1 Panel -->
+        <div id="day1" class="day-panel animate-fade-in-up block">
+            <div class="flex flex-col md:flex-row items-start gap-4 md:gap-8 group">
+                <div class="flex-none bg-japan-matcha text-white rounded-2xl w-full md:w-20 h-16 md:h-20 flex flex-row md:flex-col items-center justify-center shadow-lg md:sticky md:top-6 z-10 gap-2 md:gap-0">
+                    <span class="text-sm font-medium uppercase opacity-80 tracking-widest md:tracking-normal">Apr</span>
+                    <span class="text-2xl font-black">27</span>
+                    <span class="md:hidden text-sm opacity-80 font-medium ml-2 border-l border-white/30 pl-3">Day 1</span>
+                </div>
+                <div class="flex-1 w-full bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-8 hover:shadow-xl transition-shadow duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-japan-matcha/5 to-transparent rounded-bl-full pointer-events-none"></div>
+                    <div class="flex items-center justify-between mb-8 pb-4 border-b border-gray-50">
+                        <h2 class="text-2xl font-bold text-gray-800">抵達福岡 <span class="block md:inline text-sm font-medium text-gray-400 md:ml-2 mt-1 md:mt-0">展開旅程的第一天</span></h2>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-blue-50 text-blue-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-blue-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-plane-arrival"></i></div>
+                            <div class="pt-2 pb-4">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-1">4:00 PM 抵達福岡機場</h3>
+                                <p class="text-gray-500 text-sm">辦理入境手續、領取行李</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=福岡機場" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> 福岡機場導航</a>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-orange-50 text-orange-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-orange-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-utensils"></i></div>
+                            <div class="pt-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-2">晚餐時間</h3>
+                                <div class="bg-gray-50 rounded-xl p-3 inline-block">
+                                    <p class="text-gray-600 text-sm font-medium mb-2"><i class="fa-solid fa-star text-yellow-400 mr-1"></i> 推薦美食：</p>
+                                    <div class="flex flex-col gap-2">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=ShinShin+天神本店" target="_blank" rel="noopener noreferrer" class="nav-pill w-fit"><i class="fa-solid fa-location-dot text-gray-400"></i> ShinShin 天神本店</a>
+                                        <a href="https://www.google.com/maps/search/?api=1&query=一蘭+天神西通店" target="_blank" rel="noopener noreferrer" class="nav-pill w-fit"><i class="fa-solid fa-location-dot text-gray-400"></i> 一蘭 天神西通店 (方盒拉麵)</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Day 2 Panel -->
+        <div id="day2" class="day-panel hidden">
+            <div class="flex flex-col md:flex-row items-start gap-4 md:gap-8 group">
+                <div class="flex-none bg-japan-matcha text-white rounded-2xl w-full md:w-20 h-16 md:h-20 flex flex-row md:flex-col items-center justify-center shadow-lg md:sticky md:top-6 z-10 gap-2 md:gap-0">
+                    <span class="text-sm font-medium uppercase opacity-80 tracking-widest md:tracking-normal">Apr</span>
+                    <span class="text-2xl font-black">28</span>
+                    <span class="md:hidden text-sm opacity-80 font-medium ml-2 border-l border-white/30 pl-3">Day 2</span>
+                </div>
+                <div class="flex-1 w-full bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-8 hover:shadow-xl transition-shadow duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-japan-matcha/5 to-transparent rounded-bl-full pointer-events-none"></div>
+                    <div class="flex items-center justify-between mb-8 pb-4 border-b border-gray-50">
+                        <h2 class="text-2xl font-bold text-gray-800">前進熊本 <span class="block md:inline text-sm font-medium text-gray-400 md:ml-2 mt-1 md:mt-0">歷史與萌熊的相遇</span></h2>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-yellow-50 text-yellow-600 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-yellow-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-coffee"></i></div>
+                            <div class="pt-2 pb-2"><h3 class="font-bold text-gray-800 text-lg leading-none">福岡享用早餐</h3></div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-blue-50 text-blue-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-blue-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-car"></i></div>
+                            <div class="pt-2 pb-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-1">攞車 (租車)</h3>
+                                <p class="text-gray-500 text-sm"><i class="fa-solid fa-route mr-1 text-gray-400"></i>出發前往熊本 (車程約 1.5 小時)</p>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-emerald-50 text-emerald-600 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-emerald-600 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-brands fa-fort-awesome"></i></div>
+                            <div class="pt-2 pb-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-2">熊本歷史巡禮</h3>
+                                <div class="flex flex-wrap gap-2">
+                                    <a href="https://www.google.com/maps/search/?api=1&query=熊本城" target="_blank" rel="noopener noreferrer" class="nav-pill"><i class="fa-brands fa-fort-awesome text-gray-400"></i> 熊本城</a>
+                                    <a href="https://www.google.com/maps/search/?api=1&query=加藤神社" target="_blank" rel="noopener noreferrer" class="nav-pill"><i class="fa-solid fa-torii-gate text-gray-400"></i> 加藤神社</a>
+                                    <a href="https://www.google.com/maps/search/?api=1&query=櫻之馬場城彩苑" target="_blank" rel="noopener noreferrer" class="nav-pill"><i class="fa-solid fa-shop text-gray-400"></i> 櫻之馬場城彩苑</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-orange-50 text-orange-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-orange-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-burger"></i></div>
+                            <div class="pt-2 pb-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-1">午餐</h3>
+                                <p class="text-gray-500 text-sm">櫻之馬場城彩苑附近特色小吃</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=櫻之馬場城彩苑" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> 城彩苑美食導航</a>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-purple-50 text-purple-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-purple-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-book-open"></i></div>
+                            <div class="pt-2 pb-2">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <h3 class="font-bold text-gray-800 text-lg leading-none">童書之森</h3>
+                                    <span class="text-[10px] bg-red-100 text-red-600 px-2 py-0.5 rounded-full font-bold border border-red-200">需預約</span>
+                                </div>
+                                <p class="text-gray-500 text-sm">適合親子共讀的絕美圖書館</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=こども本の森+熊本" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> 童書之森導航</a>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-red-50 text-red-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-red-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-paw"></i></div>
+                            <div class="pt-2 pb-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-1">熊本熊廣場</h3>
+                                <p class="text-orange-600 text-sm font-medium"><i class="fa-solid fa-triangle-exclamation mr-1"></i> 注意：下午表演 4:30 開始</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=くまモンスクエア" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> 熊本熊廣場導航</a>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-orange-50 text-orange-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-orange-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-utensils"></i></div>
+                            <div class="pt-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-1">晚餐：勝烈亭炸豬排</h3>
+                                <p class="text-gray-500 text-sm">餐後有時間可逛逛「下通商店街」</p>
+                                <div class="flex gap-2">
+                                    <a href="https://www.google.com/maps/search/?api=1&query=勝烈亭+新市街本店" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> 勝烈亭導航</a>
+                                    <a href="https://www.google.com/maps/search/?api=1&query=下通商店街" target="_blank" rel="noopener noreferrer" class="nav-btn bg-white text-gray-600"><i class="fa-solid fa-shop"></i> 下通商店街</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Day 3 Panel -->
+        <div id="day3" class="day-panel hidden">
+            <div class="flex flex-col md:flex-row items-start gap-4 md:gap-8 group">
+                <div class="flex-none bg-japan-matcha text-white rounded-2xl w-full md:w-20 h-16 md:h-20 flex flex-row md:flex-col items-center justify-center shadow-lg md:sticky md:top-6 z-10 gap-2 md:gap-0">
+                    <span class="text-sm font-medium uppercase opacity-80 tracking-widest md:tracking-normal">Apr</span>
+                    <span class="text-2xl font-black">29</span>
+                    <span class="md:hidden text-sm opacity-80 font-medium ml-2 border-l border-white/30 pl-3">Day 3</span>
+                </div>
+                <div class="flex-1 w-full bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-8 hover:shadow-xl transition-shadow duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-japan-matcha/5 to-transparent rounded-bl-full pointer-events-none"></div>
+                    <div class="flex items-center justify-between mb-8 pb-4 border-b border-gray-50">
+                        <h2 class="text-2xl font-bold text-gray-800">漫遊到別府 <span class="block md:inline text-sm font-medium text-gray-400 md:ml-2 mt-1 md:mt-0">庭園風光與溫泉鄉</span></h2>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-yellow-50 text-yellow-600 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-yellow-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-coffee"></i></div>
+                            <div class="pt-2 pb-2"><h3 class="font-bold text-gray-800 text-lg leading-none">熊本飯店早餐</h3></div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-emerald-50 text-emerald-600 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-emerald-600 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-tree"></i></div>
+                            <div class="pt-2 pb-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-1">水前寺成趣園</h3>
+                                <p class="text-gray-500 text-sm">欣賞優美的日式傳統庭園</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=水前寺成趣園" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> 水前寺成趣園導航</a>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-orange-50 text-orange-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-orange-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-bowl-food"></i></div>
+                            <div class="pt-2 pb-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-1">午餐：黑亭拉麵</h3>
+                                <p class="text-gray-500 text-sm">提醒：市區有不同分店可選擇</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=黑亭拉麵" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> 黑亭拉麵導航</a>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-blue-50 text-blue-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-blue-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-car-side"></i></div>
+                            <div class="pt-2 pb-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none">駕車出發前往別府</h3>
+                                <p class="text-gray-500 text-sm mt-1">欣賞橫貫九州的山林風光</p>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-teal-50 text-teal-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-teal-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-mountain-sun"></i></div>
+                            <div class="pt-2 pb-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none">別府空中纜車</h3>
+                                <p class="text-gray-500 text-sm mt-1">鶴見岳山頂眺望別府灣美景</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=別府ロープウェイ" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> 別府纜車導航</a>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-orange-50 text-orange-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-orange-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-bowl-food"></i></div>
+                            <div class="pt-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-1">晚餐：三湯拉麵 (Sanyou)</h3>
+                                <span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded font-bold"><i class="fa-solid fa-thumbs-up mr-1"></i>必點：白雞湯</span>
+                                <br>
+                                <a href="https://www.google.com/maps/search/?api=1&query=らぁ麺+三湯+(Sanyou)" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> 三湯拉麵導航</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Day 4 Panel -->
+        <div id="day4" class="day-panel hidden">
+            <div class="flex flex-col md:flex-row items-start gap-4 md:gap-8 group">
+                <div class="flex-none bg-japan-matcha text-white rounded-2xl w-full md:w-20 h-16 md:h-20 flex flex-row md:flex-col items-center justify-center shadow-lg md:sticky md:top-6 z-10 gap-2 md:gap-0">
+                    <span class="text-sm font-medium uppercase opacity-80 tracking-widest md:tracking-normal">Apr</span>
+                    <span class="text-2xl font-black">30</span>
+                    <span class="md:hidden text-sm opacity-80 font-medium ml-2 border-l border-white/30 pl-3">Day 4</span>
+                </div>
+                <div class="flex-1 w-full bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-8 hover:shadow-xl transition-shadow duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-japan-matcha/5 to-transparent rounded-bl-full pointer-events-none"></div>
+                    <div class="flex items-center justify-between mb-8 pb-4 border-b border-gray-50">
+                        <h2 class="text-2xl font-bold text-gray-800">由布院與海洋動物 <span class="block md:inline text-sm font-medium text-gray-400 md:ml-2 mt-1 md:mt-0">漫步童話溫泉小鎮</span></h2>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-yellow-50 text-yellow-600 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-yellow-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-coffee"></i></div>
+                            <div class="pt-2 pb-2"><h3 class="font-bold text-gray-800 text-lg leading-none">別府享用早餐</h3></div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-emerald-50 text-emerald-600 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-emerald-600 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-store"></i></div>
+                            <div class="pt-2 pb-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-2">由布院 (湯布院) 散策</h3>
+                                <div class="flex flex-wrap gap-2">
+                                    <a href="https://www.google.com/maps/search/?api=1&query=金鱗湖" target="_blank" rel="noopener noreferrer" class="nav-pill"><i class="fa-brands fa-envira text-gray-400"></i> 金鱗湖</a>
+                                    <a href="https://www.google.com/maps/search/?api=1&query=由布院+貓頭鷹之森" target="_blank" rel="noopener noreferrer" class="nav-pill"><i class="fa-solid fa-crow text-gray-400"></i> 貓頭鷹之森</a>
+                                    <a href="https://www.google.com/maps/search/?api=1&query=由布院+豆柴Cafe" target="_blank" rel="noopener noreferrer" class="nav-pill"><i class="fa-solid fa-dog text-gray-400"></i> 豆柴Cafe</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-orange-50 text-orange-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-orange-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-fire-burner"></i></div>
+                            <div class="pt-2 pb-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-1">午餐：由布釜飯「心」</h3>
+                                <p class="text-gray-500 text-sm">推薦前往：湯布院站前店</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=由布まぶし+心+駅前支店" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> 釜飯「心」導航</a>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-cyan-50 text-cyan-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-cyan-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-fish-fins"></i></div>
+                            <div class="pt-2 pb-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none">海之卵水族館 (Umitamago)</h3>
+                                <p class="text-gray-500 text-sm mt-1">與海洋生物近距離接觸</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=大分マリーンパレス水族館「うみたまご」" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> 海之卵水族館導航</a>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-orange-50 text-orange-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-orange-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-shrimp"></i></div>
+                            <div class="pt-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-1">晚餐：とよ常 (Toyo常)</h3>
+                                <p class="text-gray-500 text-sm">必吃名物：特上天丼 (特色天婦羅)</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=とよ常+別府" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> とよ常導航</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Day 5 Panel -->
+        <div id="day5" class="day-panel hidden">
+            <div class="flex flex-col md:flex-row items-start gap-4 md:gap-8 group">
+                <div class="flex-none bg-japan-matcha text-white rounded-2xl w-full md:w-20 h-16 md:h-20 flex flex-row md:flex-col items-center justify-center shadow-lg md:sticky md:top-6 z-10 gap-2 md:gap-0">
+                    <span class="text-sm font-medium uppercase opacity-80 tracking-widest md:tracking-normal">May</span>
+                    <span class="text-2xl font-black">1</span>
+                    <span class="md:hidden text-sm opacity-80 font-medium ml-2 border-l border-white/30 pl-3">Day 5</span>
+                </div>
+                <div class="flex-1 w-full bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-8 hover:shadow-xl transition-shadow duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-japan-matcha/5 to-transparent rounded-bl-full pointer-events-none"></div>
+                    <div class="flex items-center justify-between mb-8 pb-4 border-b border-gray-50">
+                        <h2 class="text-2xl font-bold text-gray-800">動物狂歡與返回福岡 <span class="block md:inline text-sm font-medium text-gray-400 md:ml-2 mt-1 md:mt-0">叢林探險與孩子最愛</span></h2>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-yellow-50 text-yellow-600 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-yellow-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-coffee"></i></div>
+                            <div class="pt-2 pb-2"><h3 class="font-bold text-gray-800 text-lg leading-none">別府享用早餐</h3></div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-green-50 text-green-600 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-green-600 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-hippo"></i></div>
+                            <div class="pt-2 pb-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-1">九州自然動物園 (African Safari)</h3>
+                                <p class="text-gray-500 text-sm">自駕遊園或搭乘叢林巴士餵食動物</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=九州自然動物園アフリカンサファリ" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> 自然動物園導航</a>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-orange-50 text-orange-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-orange-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-utensils"></i></div>
+                            <div class="pt-2 pb-2"><h3 class="font-bold text-gray-800 text-lg leading-none">午餐：園內餐廳或沿途尋覓美食</h3></div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-blue-50 text-blue-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-blue-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-car"></i></div>
+                            <div class="pt-2 pb-2"><h3 class="font-bold text-gray-800 text-lg leading-none">開車返回福岡市區</h3></div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-red-50 text-red-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-red-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-child-reaching"></i></div>
+                            <div class="pt-2 pb-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-1">福岡麵包超人兒童博物館</h3>
+                                <p class="text-gray-500 text-sm">位於博多河畔城，親子的歡樂天堂</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=福岡麵包超人兒童博物館in購物中心" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> 麵包超人館導航</a>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-orange-50 text-orange-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-orange-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-bowl-rice"></i></div>
+                            <div class="pt-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-1">晚餐：元祖博多明太子飯 (めんたい重)</h3>
+                                <p class="text-gray-500 text-sm">品嚐福岡特產，體驗奢華明太子料理</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=元祖博多めんたい重" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> 明太子飯導航</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Day 6 Panel -->
+        <div id="day6" class="day-panel hidden">
+            <div class="flex flex-col md:flex-row items-start gap-4 md:gap-8 group">
+                <div class="flex-none bg-japan-matcha text-white rounded-2xl w-full md:w-20 h-16 md:h-20 flex flex-row md:flex-col items-center justify-center shadow-lg md:sticky md:top-6 z-10 gap-2 md:gap-0">
+                    <span class="text-sm font-medium uppercase opacity-80 tracking-widest md:tracking-normal">May</span>
+                    <span class="text-2xl font-black">2</span>
+                    <span class="md:hidden text-sm opacity-80 font-medium ml-2 border-l border-white/30 pl-3">Day 6</span>
+                </div>
+                <div class="flex-1 w-full bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-8 hover:shadow-xl transition-shadow duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-japan-matcha/5 to-transparent rounded-bl-full pointer-events-none"></div>
+                    <div class="flex items-center justify-between mb-8 pb-4 border-b border-gray-50">
+                        <h2 class="text-2xl font-bold text-gray-800">海濱與水族館 <span class="block md:inline text-sm font-medium text-gray-400 md:ml-2 mt-1 md:mt-0">絕美海景與豐富生態</span></h2>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-orange-50 text-orange-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-orange-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-pancakes"></i></div>
+                            <div class="pt-2 pb-2">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <h3 class="font-bold text-gray-800 text-lg leading-none">Bills 早餐</h3>
+                                    <span class="text-[10px] bg-red-100 text-red-600 px-2 py-0.5 rounded-full font-bold border border-red-200">需訂位</span>
+                                </div>
+                                <p class="text-gray-500 text-sm">世界第一的早餐，水上公園美景相伴</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=bills+Fukuoka" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> Bills 導航</a>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-emerald-50 text-emerald-600 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-emerald-600 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-leaf"></i></div>
+                            <div class="pt-2 pb-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-1">海之中道海濱公園</h3>
+                                <p class="text-gray-500 text-sm">租腳踏車漫遊、賞花、兒童遊樂區</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=海之中道海濱公園" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> 海濱公園導航</a>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-cyan-50 text-cyan-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-cyan-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-dolphin"></i></div>
+                            <div class="pt-2 pb-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-1">Marine world (海洋世界海之中道)</h3>
+                                <p class="text-gray-500 text-sm">觀賞精彩的海豚與海獅表演</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=マリンワールド海の中道" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> Marine world 導航</a>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-gray-100 text-gray-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-gray-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-key"></i></div>
+                            <div class="pt-2 pb-2">
+                                <h3 class="font-bold text-red-500 text-lg leading-none mb-1">晚上 8:00 前完成還車</h3>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-orange-50 text-orange-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-orange-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-utensils"></i></div>
+                            <div class="pt-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none">晚餐：博多車站附近覓食</h3>
+                                <p class="text-gray-500 text-sm mt-1">牛腸鍋、屋台或是百貨公司美食街</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=博多車站" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> 博多車站導航</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Day 7 Panel -->
+        <div id="day7" class="day-panel hidden">
+            <div class="flex flex-col md:flex-row items-start gap-4 md:gap-8 group">
+                <div class="flex-none bg-gray-800 text-white rounded-2xl w-full md:w-20 h-16 md:h-20 flex flex-row md:flex-col items-center justify-center shadow-lg md:sticky md:top-6 z-10 gap-2 md:gap-0">
+                    <span class="text-sm font-medium uppercase opacity-80 tracking-widest md:tracking-normal">May</span>
+                    <span class="text-2xl font-black">3</span>
+                    <span class="md:hidden text-sm opacity-80 font-medium ml-2 border-l border-white/30 pl-3">Day 7</span>
+                </div>
+                <div class="flex-1 w-full bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-8 hover:shadow-xl transition-shadow duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-gray-200/20 to-transparent rounded-bl-full pointer-events-none"></div>
+                    <div class="flex items-center justify-between mb-8 pb-4 border-b border-gray-50">
+                        <h2 class="text-2xl font-bold text-gray-800">購物與賦歸 <span class="block md:inline text-sm font-medium text-gray-400 md:ml-2 mt-1 md:mt-0">帶著滿滿回憶回家</span></h2>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-pink-50 text-pink-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-pink-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-bag-shopping"></i></div>
+                            <div class="pt-2 pb-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-2">LaLaport 福岡 購物趣</h3>
+                                <div class="flex flex-wrap gap-2 mb-2 mt-3">
+                                    <a href="https://www.google.com/maps/search/?api=1&query=RX-93ff+v鋼彈" target="_blank" rel="noopener noreferrer" class="nav-pill"><i class="fa-solid fa-robot text-gray-400"></i> RX-93ff ν 鋼彈</a>
+                                    <a href="https://www.google.com/maps/search/?api=1&query=Moff+animal+cafe+LaLaport福岡" target="_blank" rel="noopener noreferrer" class="nav-pill"><i class="fa-solid fa-cat text-gray-400"></i> Moff animal cafe</a>
+                                    <a href="https://www.google.com/maps/search/?api=1&query=福岡おもちゃ美術館" target="_blank" rel="noopener noreferrer" class="nav-pill"><i class="fa-solid fa-puzzle-piece text-gray-400"></i> Toy art museum</a>
+                                </div>
+                                <a href="https://www.google.com/maps/search/?api=1&query=三井購物公園+啦啦寶都福岡" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> LaLaport 福岡導航</a>
+                            </div>
+                        </div>
+                        <div class="activity-item flex gap-5 items-start group/item">
+                            <div class="bg-blue-50 text-blue-500 rounded-full w-10 h-10 flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-blue-500 group-hover/item:text-white transition-all z-10 relative shadow-sm border-2 border-white"><i class="fa-solid fa-plane-departure"></i></div>
+                            <div class="pt-2">
+                                <h3 class="font-bold text-gray-800 text-lg leading-none mb-1">4:00 PM 班機起飛回程</h3>
+                                <p class="text-gray-500 text-sm">滿載美好的回憶，平安回家！</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=福岡機場" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-map-location-dot"></i> 福岡機場導航</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="text-center py-8 mt-4 text-gray-400 text-sm">
+        <p>祝你們有一趟美好的九州之旅！🚗✨</p>
+    </footer>
+
+    <script>
+        function switchTab(dayId) {
+            const panels = document.querySelectorAll('.day-panel');
+            panels.forEach(panel => {
+                panel.classList.add('hidden');
+                panel.classList.remove('block', 'animate-fade-in-up');
+            });
+
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach(tab => {
+                tab.classList.remove('bg-japan-matcha', 'text-white', 'shadow-md');
+                tab.classList.add('bg-white', 'text-gray-500', 'hover:bg-gray-50', 'shadow-sm', 'border', 'border-gray-100');
+            });
+
+            const targetPanel = document.getElementById(dayId);
+            if (targetPanel) {
+                targetPanel.classList.remove('hidden');
+                targetPanel.classList.add('block');
+                setTimeout(() => {
+                    targetPanel.classList.add('animate-fade-in-up');
+                }, 10);
+            }
+
+            const targetTab = document.getElementById('tab-' + dayId);
+            if (targetTab) {
+                targetTab.classList.remove('bg-white', 'text-gray-500', 'hover:bg-gray-50', 'shadow-sm', 'border', 'border-gray-100');
+                targetTab.classList.add('bg-japan-matcha', 'text-white', 'shadow-md');
+                targetTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+        }
+    </script>
+</body>
+</html>
